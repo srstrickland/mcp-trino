@@ -13,9 +13,9 @@ import (
 	"time"
 
 	mcpserver "github.com/mark3labs/mcp-go/server"
-	oauth "github.com/tuannvm/oauth-mcp-proxy"
 	"github.com/tuannvm/mcp-trino/internal/config"
 	"github.com/tuannvm/mcp-trino/internal/trino"
+	oauth "github.com/tuannvm/oauth-mcp-proxy"
 )
 
 // Server represents the MCP server with all components
@@ -254,7 +254,6 @@ func (s *Server) getOAuthStatusWithWarning() string {
 	return " (OAuth disabled)"
 }
 
-
 func trinoConfigToOAuthConfig(cfg *config.TrinoConfig) *oauth.Config {
 	serverURL := getEnv("MCP_URL", "")
 	if serverURL == "" {
@@ -268,16 +267,17 @@ func trinoConfigToOAuthConfig(cfg *config.TrinoConfig) *oauth.Config {
 	}
 
 	return &oauth.Config{
-		Mode:         cfg.OAuthMode,
-		Provider:     cfg.OAuthProvider,
-		RedirectURIs: cfg.OAuthRedirectURIs,
-		Issuer:       cfg.OIDCIssuer,
-		Audience:     cfg.OIDCAudience,
-		ClientID:     cfg.OIDCClientID,
-		ClientSecret: cfg.OIDCClientSecret,
-		Scopes:       cfg.OIDCScopes,
-		ServerURL:    serverURL,
-		JWTSecret:    []byte(cfg.JWTSecret),
+		Mode:             cfg.OAuthMode,
+		Provider:         cfg.OAuthProvider,
+		RedirectURIs:     cfg.OAuthRedirectURIs,
+		FixedRedirectURI: cfg.OAuthFixedRedirectURI,
+		Issuer:           cfg.OIDCIssuer,
+		Audience:         cfg.OIDCAudience,
+		ClientID:         cfg.OIDCClientID,
+		ClientSecret:     cfg.OIDCClientSecret,
+		Scopes:           cfg.OIDCScopes,
+		ServerURL:        serverURL,
+		JWTSecret:        []byte(cfg.JWTSecret),
 	}
 }
 

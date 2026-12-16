@@ -137,6 +137,7 @@ All tools return JSON-formatted responses and handle parameter validation:
 - `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` - For OIDC providers
 - `OIDC_SCOPES` - Space-separated scopes advertised in discovery; proxy mode also requests them at authorization (default: `openid profile email`)
 - `OAUTH_ALLOWED_REDIRECT_URIS` - Comma-separated redirect URIs
+- `OAUTH_FIXED_REDIRECT_URI` - Server callback (e.g. `https://<host>/oauth/callback`) sent to the provider for clients not in `OAUTH_ALLOWED_REDIRECT_URIS`; the proxy then forwards to the client's loopback redirect URI
 
 Key defaults and behaviors:
 - HTTPS scheme forces SSL=true regardless of TRINO_SSL setting
