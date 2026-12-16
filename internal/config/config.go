@@ -32,12 +32,13 @@ type TrinoConfig struct {
 	JWTSecret     string // JWT signing secret for HMAC provider
 
 	// OIDC provider configuration
-	OIDCIssuer        string   // OIDC issuer URL
-	OIDCAudience      string   // OIDC audience
-	OIDCClientID      string   // OIDC client ID
-	OIDCClientSecret  string   // OIDC client secret
-	OIDCScopes        []string // OIDC scopes requested at authorization (empty means provider default)
-	OAuthRedirectURIs string   // OAuth redirect URIs - single URI or comma-separated list
+	OIDCIssuer            string   // OIDC issuer URL
+	OIDCAudience          string   // OIDC audience
+	OIDCClientID          string   // OIDC client ID
+	OIDCClientSecret      string   // OIDC client secret
+	OIDCScopes            []string // OIDC scopes requested at authorization (empty means provider default)
+	OAuthRedirectURIs     string   // OAuth redirect URIs - single URI or comma-separated list
+	OAuthFixedRedirectURI string   // Server callback sent to the provider for clients not in OAuthRedirectURIs; the proxy forwards to the client's loopback URI
 
 	// Allowlist configuration for filtering catalogs, schemas, and tables
 	AllowedCatalogs []string // List of allowed catalogs (empty means no filtering)
@@ -89,6 +90,8 @@ func NewTrinoConfigWithVersion(version string) (*TrinoConfig, error) {
 			oauthRedirectURIs = deprecatedURI
 		}
 	}
+
+	oauthFixedRedirectURI := resolveEnv("OAUTH_FIXED_REDIRECT_URI", "")
 
 	// Parse max rows from environment variable
 	const defaultMaxRows = 10000
@@ -165,7 +168,7 @@ func NewTrinoConfigWithVersion(version string) (*TrinoConfig, error) {
 		if oauthMode == "proxy" && oauthProvider != "hmac" && oidcClientSecret == "" {
 			log.Printf("WARNING: OIDC_CLIENT_SECRET not set for proxy mode with %s provider.", oauthProvider)
 		}
-		if oauthMode == "proxy" && oauthRedirectURIs == "" {
+		if oauthMode == "proxy" && oauthRedirectURIs == "" && oauthFixedRedirectURI == "" {
 			log.Printf("WARNING: No OAuth redirect URIs configured for proxy mode.")
 		}
 	} else {
@@ -203,34 +206,35 @@ func NewTrinoConfigWithVersion(version string) (*TrinoConfig, error) {
 	log.Printf("INFO: Trino query source attribution: %s", trinoSource)
 
 	return &TrinoConfig{
-		Host:                resolveEnv("TRINO_HOST", "localhost"),
-		Port:                port,
-		User:                resolveEnv("TRINO_USER", "trino"),
-		Password:            resolveEnv("TRINO_PASSWORD", ""),
-		Catalog:             resolveEnv("TRINO_CATALOG", "memory"),
-		Schema:              resolveEnv("TRINO_SCHEMA", "default"),
-		Scheme:              scheme,
-		SSL:                 ssl,
-		SSLInsecure:         sslInsecure,
-		AllowWriteQueries:   allowWriteQueries,
-		QueryTimeout:        queryTimeout,
-		MaxRows:             maxRows,
-		OAuthEnabled:        oauthEnabled,
-		OAuthMode:           oauthMode,
-		OAuthProvider:       oauthProvider,
-		JWTSecret:           jwtSecret,
-		OIDCIssuer:          oidcIssuer,
-		OIDCAudience:        oidcAudience,
-		OIDCClientID:        oidcClientID,
-		OIDCClientSecret:    oidcClientSecret,
-		OIDCScopes:          oidcScopes,
-		OAuthRedirectURIs:   oauthRedirectURIs,
-		AllowedCatalogs:     allowedCatalogs,
-		AllowedSchemas:      allowedSchemas,
-		AllowedTables:       allowedTables,
-		EnableImpersonation: enableImpersonation,
-		ImpersonationField:  impersonationField,
-		TrinoSource:         trinoSource,
+		Host:                  resolveEnv("TRINO_HOST", "localhost"),
+		Port:                  port,
+		User:                  resolveEnv("TRINO_USER", "trino"),
+		Password:              resolveEnv("TRINO_PASSWORD", ""),
+		Catalog:               resolveEnv("TRINO_CATALOG", "memory"),
+		Schema:                resolveEnv("TRINO_SCHEMA", "default"),
+		Scheme:                scheme,
+		SSL:                   ssl,
+		SSLInsecure:           sslInsecure,
+		AllowWriteQueries:     allowWriteQueries,
+		QueryTimeout:          queryTimeout,
+		MaxRows:               maxRows,
+		OAuthEnabled:          oauthEnabled,
+		OAuthMode:             oauthMode,
+		OAuthProvider:         oauthProvider,
+		JWTSecret:             jwtSecret,
+		OIDCIssuer:            oidcIssuer,
+		OIDCAudience:          oidcAudience,
+		OIDCClientID:          oidcClientID,
+		OIDCClientSecret:      oidcClientSecret,
+		OIDCScopes:            oidcScopes,
+		OAuthRedirectURIs:     oauthRedirectURIs,
+		OAuthFixedRedirectURI: oauthFixedRedirectURI,
+		AllowedCatalogs:       allowedCatalogs,
+		AllowedSchemas:        allowedSchemas,
+		AllowedTables:         allowedTables,
+		EnableImpersonation:   enableImpersonation,
+		ImpersonationField:    impersonationField,
+		TrinoSource:           trinoSource,
 	}, nil
 }
 

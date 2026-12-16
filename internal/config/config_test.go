@@ -355,3 +355,16 @@ func TestNewTrinoConfigReadsCredentialsFromEnv(t *testing.T) {
 		t.Fatalf("Password = %q, want env-pass", cfg.Password)
 	}
 }
+
+func TestNewTrinoConfigReadsFixedRedirectURIFromEnv(t *testing.T) {
+	t.Setenv("OAUTH_ENABLED", "false")
+	t.Setenv("OAUTH_FIXED_REDIRECT_URI", "https://mcp.example.com/oauth/callback")
+
+	cfg, err := NewTrinoConfig()
+	if err != nil {
+		t.Fatalf("NewTrinoConfig() error = %v", err)
+	}
+	if cfg.OAuthFixedRedirectURI != "https://mcp.example.com/oauth/callback" {
+		t.Fatalf("OAuthFixedRedirectURI = %q, want https://mcp.example.com/oauth/callback", cfg.OAuthFixedRedirectURI)
+	}
+}
